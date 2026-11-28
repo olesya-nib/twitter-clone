@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { Tweet } from "@/types/tweet";
 
 interface TweetCardProps {
@@ -13,13 +12,14 @@ export default function TweetCard({ tweet }: TweetCardProps) {
       <p>
         👍 {tweet.reactions.likes} | 👎 {tweet.reactions.dislikes}
       </p>
-      <p>Tags: {tweet.tags.join(", ")}</p>
-      <Link
-        href={`/tweet/${tweet.id}`}
-        style={{ color: "blue", textDecoration: "underline" }}
-      >
-        View Tweet
-      </Link>
+      <p>
+        Tags:{" "}
+        {tweet.tags.map((t, i) => (
+          <span key={i} style={{ color: "#1d9bf0", marginRight: "0.5rem" }}>
+            #{t}
+          </span>
+        ))}
+      </p>
     </div>
   );
 }
