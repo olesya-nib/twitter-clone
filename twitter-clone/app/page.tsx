@@ -21,7 +21,8 @@ async function getDummyTweets(): Promise<Tweet[]> {
 
 export default async function HomePage() {
   const [localTweets, dummyTweets] = await Promise.all([
-    getLocalTweets(),
+    // getLocalTweets(),
+    Promise.resolve([]), // Temporarily return an empty array for local tweets
     getDummyTweets(),
   ]);
   const all = [...localTweets, ...dummyTweets];
