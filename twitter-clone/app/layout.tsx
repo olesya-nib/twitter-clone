@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Header from "@/components/Header";
 import "@/styles/globals.css";
+import Providers from "./providers";
 
 export const metadata: Metadata = {
   title: "Twitter Clone",
@@ -15,10 +16,12 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="flex min-h-screen flex-col bg-gray-950 text-gray-100">
-        <Header />
-        <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6">
-          {children}
-        </main>
+        <Providers>
+          <Header />
+          <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6">
+            {children}
+          </main>
+        </Providers>
       </body>
     </html>
   );

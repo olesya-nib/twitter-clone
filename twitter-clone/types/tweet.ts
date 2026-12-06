@@ -1,19 +1,17 @@
 export type Tweet = {
-  id: number;
-  title: string;
-  body: string;
-  tags: string[];
-  reactions: {
-    likes: number;
-    dislikes: number;
-  };
-  views: number;
-  userId: number;
+  _id: string;
+  content: string;
+  author: string;
+  upvotes: number;
+  downvotes: number;
+  likedBy: string[];
+  createdAt?: string;
+  updatedAt?: string;
 };
 
-export type TweetsResponse = {
+export interface TweetsResponse {
   posts: Tweet[];
   total: number;
   skip: number;
   limit: number;
-};
+}

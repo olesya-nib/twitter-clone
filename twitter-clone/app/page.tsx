@@ -1,49 +1,50 @@
+import { Suspense } from "react";
 import TweetCard from "@/components/TweetCard";
-import type { TweetsResponse, Tweet } from "@/types/tweet";
-import Link from "next/link";
+import { Tweet as TweetModel } from "@/models/Tweet";
+import type { Tweet } from "@/types/tweet";
+import { makeSureDbIsReady } from "@/lib/db";
 import NewTweetForm from "@/components/NewTweetForm";
+import { connection } from "next/server";
 
-async function getLocalTweets(): Promise<Tweet[]> {
-  const res = await fetch("http://localhost:3000/api/tweets", {
-    cache: "no-store",
-  });
-  if (!res.ok) throw new Error("Failed to fetch tweets");
-  const data = (await res.json()) as TweetsResponse;
-  return data.posts;
+async function getTweets(): Promise<Tweet[]> {
+  await connection();
+  await makeSureDbIsReady();
+  const docs = await TweetModel.find({}).sort({ createdAt: -1 }).lean();
+
+  return docs.map((doc) => ({
+    _id: String(doc._id),
+    content: doc.content,
+    author: doc.author,
+    upvotes: doc.upvotes,
+    downvotes: doc.downvotes,
+    likedBy: doc.likedBy ?? [],
+    createdAt: doc.createdAt?.toISOString(),
+    updatedAt: doc.updatedAt?.toISOString(),
+  }));
 }
 
-async function getDummyTweets(): Promise<Tweet[]> {
-  const res = await fetch("https://dummyjson.com/posts", { cache: "no-store" });
-  if (!res.ok) throw new Error("Failed to fetch tweets");
-  const data = (await res.json()) as TweetsResponse;
-  return data.posts;
-}
-
-export default async function HomePage() {
-  const [localTweets, dummyTweets] = await Promise.all([
-    // getLocalTweets(),
-    Promise.resolve([]), // Temporarily return an empty array for local tweets
-    getDummyTweets(),
-  ]);
-  const all = [...localTweets, ...dummyTweets];
+async function TweetList() {
+  const posts = await getTweets();
 
   return (
-    <main>
+    <div className="flex flex-col gap-3">
+      {posts.map((tweet) => (
+        <TweetCard key={tweet._id} tweet={tweet} />
+      ))}
+    </div>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <main className="flex flex-col gap-4 p-4">
       <NewTweetForm />
       <h1 className="mb-4 text-lg font-bold text-foreground">
         📝 Latest Tweets
       </h1>
-      <div className="flex flex-col gap-3">
-        {all.map((tweet) => (
-          <Link
-            key={tweet.id}
-            href={`/tweet/${tweet.id}`}
-            className="no-underline"
-          >
-            <TweetCard tweet={tweet} />
-          </Link>
-        ))}
-      </div>
+      <Suspense fallback={<p>Loading tweets...</p>}>
+        <TweetList />
+      </Suspense>
     </main>
   );
 }

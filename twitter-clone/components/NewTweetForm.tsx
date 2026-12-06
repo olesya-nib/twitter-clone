@@ -4,16 +4,15 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 export default function NewTweetForm() {
-  const [text, setText] = useState("");
-  const [title, setTitle] = useState("");
-  const [tags, setTags] = useState("");
+  const [content, setContent] = useState("");
+  const [author, setAuthor] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!text.trim() || !title.trim() || loading) return;
+    if (!content.trim() || loading) return;
 
     setLoading(true);
     setError(null);
@@ -22,21 +21,16 @@ export default function NewTweetForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          title: title.trim(),
-          body: text.trim(),
-          tags: tags
-            .split(",")
-            .map((t) => t.trim())
-            .filter(Boolean),
+          content: content.trim(),
+          author: author.trim(),
         }),
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         throw new Error(data.error || "Failed to post tweet");
       }
-      setText("");
-      setTitle("");
-      setTags("");
+      setContent("");
+      setAuthor("");
       router.refresh();
     } catch (err) {
       console.error(err);
@@ -47,36 +41,20 @@ export default function NewTweetForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-2">
-      <input
-        type="text"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        placeholder="Title"
-        required
-        disabled={loading}
-        className="border p-2 rounded disabled:opacity-50"
-      />
-      <input
-        type="text"
-        value={text}
-        onChange={(e) => setText(e.target.value)}
+    <form onSubmit={handleSubmit} className="flex flex-col gap-2 mb-4">
+      <textarea
+        value={content}
+        onChange={(e) => setContent(e.target.value)}
         placeholder="What's happening?"
         disabled={loading}
-        className="border p-2 rounded disabled:opacity-50"
-      />
-      <input
-        type="text"
-        value={tags}
-        onChange={(e) => setTags(e.target.value)}
-        placeholder="Tags (comma separated, e.g. mystery, books)"
-        disabled={loading}
-        className="border p-2 rounded disabled:opacity-50"
+        maxLength={280}
+        className="border p-2 rounded disabled:opacity-50 resize-none"
+        rows={3}
       />
       <button
         type="submit"
-        disabled={loading || !text.trim() || !title.trim()}
-        className="bg-blue-500 text-white p-2 rounded disabled:opacity-50"
+        disabled={loading || !content.trim()}
+        className="bg-blue-500 text-white p-2 rounded disabled:opacity-50 self-end px-4"
       >
         {loading ? "Posting..." : "Post Tweet"}
       </button>

@@ -1,41 +1,37 @@
+// app/tweet/[id]/page.tsx
+import { notFound } from "next/navigation";
+import { isValidObjectId } from "mongoose";
 import Link from "next/link";
-import { Suspense } from "react";
-import type { Tweet } from "@/types/tweet";
+import { makeSureDbIsReady } from "@/lib/db";
+import { Tweet } from "@/models/Tweet";
 
-async function getTweet(id: string): Promise<Tweet> {
-  const res = await fetch(`https://dummyjson.com/posts/${id}`);
-  if (!res.ok) throw new Error("Failed to fetch tweet");
-  return res.json();
-}
-
-type TweetPageProps = {
-  params: Promise<{
-    id: string;
-  }>;
-};
-
-async function TweetContent({ params }: TweetPageProps) {
+export default async function TweetPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const { id } = await params;
-  const tweet = await getTweet(id);
-  return (
-    <main>
-      <h1 style={{ fontWeight: "bold" }}>{tweet.title}</h1>
-      <p>{tweet.body}</p>
-      <p>
-        👍 {tweet.reactions.likes} | 👎 {tweet.reactions.dislikes}
-      </p>
-      <p>Tags: {tweet.tags.join(", ")}</p>
-      <Link href="/" style={{ color: "blue", textDecoration: "underline" }}>
-        ← Back to Home
-      </Link>
-    </main>
-  );
-}
+  if (!isValidObjectId(id)) notFound();
 
-export default function TweetPage({ params }: TweetPageProps) {
+  await makeSureDbIsReady();
+  const tweet = await Tweet.findById(id).lean();
+  if (!tweet) notFound();
+
   return (
-    <Suspense fallback={<p>Loading tweet...</p>}>
-      <TweetContent params={params} />
-    </Suspense>
+    <main className="max-w-2xl mx-auto p-6">
+      <Link href="/" className="text-blue-500 hover:underline">
+        ← Back to Feed
+      </Link>
+      <div className="border rounded-lg p-6 mt-4 bg-white shadow-sm">
+        <h1 className="font-bold text-xl mb-2 text-gray-900">
+          @{tweet.author}
+        </h1>
+        <p className="text-gray-800 mb-4">{tweet.content}</p>
+        <p className="text-sm text-gray-600">
+          👍 {tweet.upvotes} | 👎 {tweet.downvotes} | ❤️{" "}
+          {tweet.likedBy?.length ?? 0} likes
+        </p>
+      </div>
+    </main>
   );
 }
