@@ -1,5 +1,6 @@
 type UserAvatarProps = {
   username: string;
+  size?: "default" | "small";
 };
 
 const avatarColors = [
@@ -17,7 +18,10 @@ const avatarColors = [
   "bg-rose-600",
 ];
 
-export default function UserAvatar({ username }: UserAvatarProps) {
+export default function UserAvatar({
+  username,
+  size = "default",
+}: UserAvatarProps) {
   const words = username.trim().split(/\s+/).filter(Boolean);
   const initials =
     words.length > 1
@@ -31,11 +35,13 @@ export default function UserAvatar({ username }: UserAvatarProps) {
     0,
   );
   const backgroundColor = avatarColors[usernameHash % avatarColors.length];
+  const sizeClass =
+    size === "small" ? "h-5 w-5 text-[10px]" : "h-7 w-7 text-xs";
 
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold uppercase text-white ${backgroundColor}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-full font-bold uppercase text-white ${sizeClass} ${backgroundColor}`}
     >
       {initials}
     </span>

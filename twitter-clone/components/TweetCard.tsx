@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
@@ -28,6 +28,8 @@ export default function TweetCard({
   const { user } = useAuth();
   const { likedTweetIds, toggleLike } = useLikes();
   const router = useRouter();
+  const [isLikersOpen, setIsLikersOpen] = useState(false);
+  const likersRef = useRef<HTMLDivElement>(null);
   const relativeTime = useSyncExternalStore(
     subscribeToNothing,
     () => (tweet.createdAt ? formatRelativeTime(tweet.createdAt) : null),
@@ -40,6 +42,40 @@ export default function TweetCard({
     (name) => name !== user?.username,
   ).length;
   const likeCount = othersCount + (liked ? 1 : 0);
+  const likerUsernames = Array.from(new Set(tweet.likedBy ?? [])).filter(
+    (username) => username && username !== user?.username,
+  );
+  if (
+    liked &&
+    user?.username &&
+    !likerUsernames.includes(user.username)
+  ) {
+    likerUsernames.push(user.username);
+  }
+
+  useEffect(() => {
+    if (!isLikersOpen) return;
+
+    function handlePointerDown(event: PointerEvent) {
+      if (
+        event.target instanceof Node &&
+        !likersRef.current?.contains(event.target)
+      ) {
+        setIsLikersOpen(false);
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setIsLikersOpen(false);
+    }
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isLikersOpen]);
 
   const author = (
     <h3 className="mb-2 flex items-center gap-2 pr-6 text-md font-bold text-gray-900 dark:text-gray-100">
@@ -92,7 +128,7 @@ export default function TweetCard({
       )}
       <p className="mb-3 text-gray-800 dark:text-gray-200">{tweet.content}</p>
       <hr className="mb-3 border-neutral-200 dark:border-neutral-700" />
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-1">
         <button
           onClick={handleLike}
           className="flex w-15 cursor-pointer items-center justify-center gap-1 rounded px-3 py-1 text-gray-900 hover:bg-gray-100 disabled:opacity-50 dark:text-gray-100 dark:hover:bg-neutral-800"
@@ -100,6 +136,54 @@ export default function TweetCard({
           {liked ? <HeartFilled /> : <HeartOutline />}
           {likeCount}
         </button>
+        {likeCount > 0 && (
+          <div ref={likersRef} className="relative">
+            <button
+              type="button"
+              aria-expanded={isLikersOpen}
+              aria-controls={`tweet-likers-${tweet._id}`}
+              aria-label={`Show all ${likerUsernames.length} users who liked this tweet`}
+              onClick={() => setIsLikersOpen((open) => !open)}
+              className="flex cursor-pointer flex-wrap items-center gap-0.5 rounded-md p-0.5 text-left hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:hover:bg-neutral-800"
+            >
+              {likerUsernames.slice(0, 2).map((username) => (
+                <span
+                  key={username}
+                  className="inline-flex items-center gap-0.5 rounded-full border border-neutral-200 bg-white py-0 pr-1 pl-0.5 text-xs text-gray-700 dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-200"
+                >
+                  <UserAvatar username={username} size="small" />
+                  <span className="max-w-20 truncate">@{username}</span>
+                </span>
+              ))}
+              {likerUsernames.length > 2 && (
+                <span className="text-xs text-gray-500 dark:text-gray-400">
+                  +{likerUsernames.length - 2} more
+                </span>
+              )}
+            </button>
+            {isLikersOpen && (
+              <div
+                id={`tweet-likers-${tweet._id}`}
+                className="absolute top-full left-0 z-20 mt-2 max-h-60 w-64 overflow-y-auto rounded-lg border border-neutral-200 bg-white p-2 shadow-lg dark:border-neutral-700 dark:bg-neutral-900"
+              >
+                <p className="px-2 py-1 text-xs font-semibold text-gray-500 dark:text-gray-400">
+                  Liked by
+                </p>
+                <ul className="flex flex-col">
+                  {likerUsernames.map((username) => (
+                    <li
+                      key={username}
+                      className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-gray-800 dark:text-gray-200"
+                    >
+                      <UserAvatar username={username} />
+                      @{username}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
         {/* <VoteButtons
           id={tweet._id}
           upvotes={tweet.upvotes}
