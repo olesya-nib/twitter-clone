@@ -5,16 +5,20 @@ import type { Tweet } from "@/types/tweet";
 import { makeSureDbIsReady } from "@/lib/db";
 import NewTweetForm from "@/components/NewTweetForm";
 import { connection } from "next/server";
-import { MessageTextIcon } from "@/app/ui/icons";
+import Link from "next/link";
+import { CloseIcon, MessageTextIcon } from "@/app/ui/icons";
+import { normalizeHashtag } from "@/lib/hashtags";
 
-async function getTweets(): Promise<Tweet[]> {
+async function getTweets(hashtag?: string): Promise<Tweet[]> {
   await connection();
   await makeSureDbIsReady();
-  const docs = await TweetModel.find({}).sort({ createdAt: -1 }).lean();
+  const filter = hashtag ? { hashtags: hashtag } : {};
+  const docs = await TweetModel.find(filter).sort({ createdAt: -1 }).lean();
 
   return docs.map((doc) => ({
     _id: String(doc._id),
     content: doc.content,
+    hashtags: doc.hashtags ?? [],
     author: doc.author,
     upvotes: doc.upvotes,
     downvotes: doc.downvotes,
@@ -24,8 +28,8 @@ async function getTweets(): Promise<Tweet[]> {
   }));
 }
 
-async function TweetList() {
-  const posts = await getTweets();
+async function TweetList({ hashtag }: { hashtag?: string }) {
+  const posts = await getTweets(hashtag);
 
   return (
     <div className="flex flex-col gap-3">
@@ -36,7 +40,15 @@ async function TweetList() {
   );
 }
 
-export default function HomePage() {
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ hashtag?: string | string[] }>;
+}) {
+  const { hashtag: queryHashtag } = await searchParams;
+  const hashtag =
+    typeof queryHashtag === "string" ? normalizeHashtag(queryHashtag) : null;
+
   return (
     <main className="flex flex-col gap-4 p-4">
       <NewTweetForm />
@@ -44,9 +56,21 @@ export default function HomePage() {
       <h1 className="flex items-center gap-2 text-lg font-bold text-gray-900 dark:text-gray-100">
         <MessageTextIcon className="text-gray-700 dark:text-gray-300" />
         Latest Tweets
+        {hashtag && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2.5 py-1 text-sm font-medium text-blue-800 dark:bg-blue-950 dark:text-blue-200">
+            #{hashtag}
+            <Link
+              href="/"
+              aria-label="Remove hashtag filter"
+              className="rounded-full hover:bg-blue-200 dark:hover:bg-blue-900"
+            >
+              <CloseIcon size={0.65} />
+            </Link>
+          </span>
+        )}
       </h1>
       <Suspense fallback={<p>Loading tweets...</p>}>
-        <TweetList />
+        <TweetList hashtag={hashtag ?? undefined} />
       </Suspense>
     </main>
   );

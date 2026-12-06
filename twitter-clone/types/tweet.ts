@@ -1,6 +1,7 @@
 export type Tweet = {
   _id: string;
   content: string;
+  hashtags: string[];
   author: string;
   upvotes: number;
   downvotes: number;

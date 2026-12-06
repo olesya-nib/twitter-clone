@@ -4,10 +4,33 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { CloseIcon, PlusIcon, SendIcon } from "@/app/ui/icons";
+import { findHashtags } from "@/lib/hashtags";
 import UserAvatar from "./UserAvatar";
 
 const COLLAPSE_SCROLL_Y = 180;
 const MAX_TWEET_LENGTH = 280;
+
+function renderHighlightedContent(content: string): React.ReactNode[] {
+  const matches = findHashtags(content);
+  const parts: React.ReactNode[] = [];
+  let cursor = 0;
+
+  for (const match of matches) {
+    parts.push(content.slice(cursor, match.start));
+    parts.push(
+      <span
+        key={match.start}
+        className="font-medium text-blue-600 dark:text-blue-400"
+      >
+        {match.text}
+      </span>,
+    );
+    cursor = match.end;
+  }
+
+  parts.push(content.slice(cursor));
+  return parts;
+}
 
 export default function NewTweetForm() {
   const { user } = useAuth();
@@ -16,6 +39,7 @@ export default function NewTweetForm() {
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const highlightRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const isCollapsedRef = useRef(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -58,6 +82,12 @@ export default function NewTweetForm() {
     }
   };
 
+  const handleTextareaScroll = () => {
+    if (textareaRef.current && highlightRef.current) {
+      highlightRef.current.scrollTop = textareaRef.current.scrollTop;
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!content.trim() || loading) return;
@@ -96,16 +126,26 @@ export default function NewTweetForm() {
       <div className="flex items-center gap-3">
         <UserAvatar username={user?.username ?? "Anonymous"} />
         <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center rounded-lg border border-neutral-300 bg-white dark:border-neutral-700 dark:bg-neutral-900">
-          <textarea
-            ref={textareaRef}
-            value={content}
-            onChange={(e) => handleContentChange(e.target.value)}
-            placeholder="What's happening?"
-            disabled={loading}
-            maxLength={MAX_TWEET_LENGTH}
-            className="block min-h-10 max-h-60 w-full resize-none overflow-y-auto rounded-lg bg-transparent px-3 py-2 text-gray-900 outline-none placeholder:text-gray-500 disabled:opacity-50 dark:text-gray-100 dark:placeholder:text-gray-400"
-            rows={1}
-          />
+          <div className="relative min-w-0">
+            <div
+              ref={highlightRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre-wrap break-words rounded-lg px-3 py-2 text-base leading-6 text-gray-900 dark:text-gray-100"
+            >
+              {renderHighlightedContent(content)}
+            </div>
+            <textarea
+              ref={textareaRef}
+              value={content}
+              onChange={(e) => handleContentChange(e.target.value)}
+              onScroll={handleTextareaScroll}
+              placeholder="What's happening?"
+              disabled={loading}
+              maxLength={MAX_TWEET_LENGTH}
+              className="relative z-10 block min-h-10 max-h-60 w-full resize-none overflow-y-auto rounded-lg bg-transparent px-3 py-2 text-base leading-6 text-transparent caret-gray-900 outline-none placeholder:text-gray-500 selection:bg-blue-200/50 disabled:opacity-50 dark:caret-gray-100 dark:placeholder:text-gray-400 dark:selection:bg-blue-500/30"
+              rows={1}
+            />
+          </div>
           <button
             type="submit"
             aria-label={loading ? "Posting tweet" : "Post tweet"}

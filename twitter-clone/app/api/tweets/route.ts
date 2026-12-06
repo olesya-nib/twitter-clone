@@ -1,5 +1,6 @@
 import { getAuthUser } from "@/lib/auth";
 import { makeSureDbIsReady } from "@/lib/db";
+import { extractHashtags } from "@/lib/hashtags";
 import { Tweet } from "@/models/Tweet";
 
 export async function GET() {
@@ -24,6 +25,7 @@ export async function POST(request: Request) {
   try {
     const tweet = await Tweet.create({
       content: body.content,
+      hashtags: extractHashtags(body.content ?? ""),
       // The author comes from the verified token, NOT from the request body.
       author: authUser.username,
     });

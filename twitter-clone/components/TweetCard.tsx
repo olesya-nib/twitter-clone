@@ -13,6 +13,7 @@ import DeleteTweetButton from "./DeleteTweetButton";
 import UserAvatar from "./UserAvatar";
 import { HeartFilled, HeartOutline } from "@/app/ui/icons";
 import { formatRelativeTime } from "@/lib/formatTime";
+import { findHashtags } from "@/lib/hashtags";
 
 function subscribeToNothing() {
   return () => {};
@@ -42,6 +43,7 @@ export default function TweetCard({
     (name) => name !== user?.username,
   ).length;
   const likeCount = othersCount + (liked ? 1 : 0);
+  const hashtagMatches = findHashtags(tweet.content);
   const likerUsernames = Array.from(new Set(tweet.likedBy ?? [])).filter(
     (username) => username && username !== user?.username,
   );
@@ -111,6 +113,32 @@ export default function TweetCard({
     toggleLike(tweet._id);
   }
 
+  function renderTweetContent() {
+    let cursor = 0;
+    const parts = hashtagMatches.map((match) => {
+      const before = tweet.content.slice(cursor, match.start);
+      cursor = match.end;
+      return (
+        <span key={match.start}>
+          {before}
+          <Link
+            href={`/?hashtag=${encodeURIComponent(match.hashtag)}`}
+            className="text-blue-600 hover:underline dark:text-blue-400"
+          >
+            {match.text}
+          </Link>
+        </span>
+      );
+    });
+
+    return (
+      <>
+        {parts}
+        {tweet.content.slice(cursor)}
+      </>
+    );
+  }
+
   return (
     <div className="relative rounded-lg border border-neutral-300 bg-neutral-50 p-4 text-gray-900 shadow-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-gray-100">
       {isMine && (
@@ -126,7 +154,9 @@ export default function TweetCard({
       ) : (
         author
       )}
-      <p className="mb-3 text-gray-800 dark:text-gray-200">{tweet.content}</p>
+      <p className="mb-3 text-gray-800 dark:text-gray-200">
+        {renderTweetContent()}
+      </p>
       <hr className="mb-3 border-neutral-200 dark:border-neutral-700" />
       <div className="flex flex-wrap items-center gap-1">
         <button

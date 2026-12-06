@@ -26,6 +26,7 @@ async function TweetContent({
         tweet={{
           _id: String(tweet._id),
           content: tweet.content,
+          hashtags: tweet.hashtags ?? [],
           author: tweet.author,
           upvotes: tweet.upvotes,
           downvotes: tweet.downvotes,
