@@ -15,7 +15,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="flex min-h-screen flex-col bg-gray-950 text-gray-100">
+      <body className="flex min-h-screen flex-col bg-gray-100 text-gray-900">
         <Providers>
           <Header />
           <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6">

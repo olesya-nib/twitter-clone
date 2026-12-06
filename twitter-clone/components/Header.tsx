@@ -3,6 +3,8 @@
 import Link from "next/link";
 import TwitterLogo from "@/app/ui/twitter-logo";
 import { useAuth } from "@/context/AuthContext";
+import UserAvatar from "./UserAvatar";
+import { LogoutIcon } from "@/app/ui/icons";
 
 export default function Header() {
   const { user, loading, logout } = useAuth();
@@ -19,15 +21,19 @@ export default function Header() {
             <>
               <Link
                 href="/profile"
-                className="text-white text-lg font-medium no-underline hover:underline"
+                className="flex items-center gap-2 text-white text-lg font-medium no-underline hover:underline"
               >
+                <UserAvatar username={user.username} />
                 @{user.username}
               </Link>
               <button
                 onClick={logout}
-                className="text-white text-lg font-medium border border-neutral-600 px-4 py-2 rounded hover:bg-neutral-800"
+                type="button"
+                aria-label="Log out"
+                title="Log out"
+                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-white transition-colors hover:bg-neutral-800"
               >
-                Log out
+                <LogoutIcon />
               </button>
             </>
           ) : (
@@ -35,7 +41,7 @@ export default function Header() {
               href="/login"
               className="text-white text-lg font-medium no-underline hover:no-underline"
             >
-              Log in
+              Sign in
             </Link>
           )}
         </nav>

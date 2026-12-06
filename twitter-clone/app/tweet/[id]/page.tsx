@@ -1,11 +1,13 @@
 // app/tweet/[id]/page.tsx
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { isValidObjectId } from "mongoose";
 import Link from "next/link";
 import { makeSureDbIsReady } from "@/lib/db";
 import { Tweet } from "@/models/Tweet";
+import TweetCard from "@/components/TweetCard";
 
-export default async function TweetPage({
+async function TweetContent({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -18,20 +20,37 @@ export default async function TweetPage({
   if (!tweet) notFound();
 
   return (
+    <div className="mt-4">
+      <TweetCard
+        linkToTweet={false}
+        tweet={{
+          _id: String(tweet._id),
+          content: tweet.content,
+          author: tweet.author,
+          upvotes: tweet.upvotes,
+          downvotes: tweet.downvotes,
+          likedBy: tweet.likedBy ?? [],
+          createdAt: tweet.createdAt?.toISOString(),
+          updatedAt: tweet.updatedAt?.toISOString(),
+        }}
+      />
+    </div>
+  );
+}
+
+export default function TweetPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  return (
     <main className="max-w-2xl mx-auto p-6">
       <Link href="/" className="text-blue-500 hover:underline">
         ← Back to Feed
       </Link>
-      <div className="border rounded-lg p-6 mt-4 bg-white shadow-sm">
-        <h1 className="font-bold text-xl mb-2 text-gray-900">
-          @{tweet.author}
-        </h1>
-        <p className="text-gray-800 mb-4">{tweet.content}</p>
-        <p className="text-sm text-gray-600">
-          👍 {tweet.upvotes} | 👎 {tweet.downvotes} | ❤️{" "}
-          {tweet.likedBy?.length ?? 0} likes
-        </p>
-      </div>
+      <Suspense fallback={<p>Loading tweet...</p>}>
+        <TweetContent params={params} />
+      </Suspense>
     </main>
   );
 }

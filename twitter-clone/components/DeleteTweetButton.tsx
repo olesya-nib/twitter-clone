@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { TrashIcon } from "@/app/ui/icons";
 
 export default function DeleteTweetButton({ id }: { id: string }) {
   const [loading, setLoading] = useState(false);
@@ -31,7 +32,7 @@ export default function DeleteTweetButton({ id }: { id: string }) {
       title="Delete tweet"
       className="text-gray-400 hover:text-red-500 transition-colors disabled:opacity-50 text-lg leading-none"
     >
-      {loading ? "…" : "🗑"}
+      <TrashIcon />
     </button>
   );
 }

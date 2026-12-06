@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { ThumbUpIcon, ThumbDownIcon } from "@/app/ui/icons";
 
 interface VoteButtonsProps {
   id: string;
@@ -43,16 +44,18 @@ export default function VoteButtons({
       <button
         onClick={() => handleVote("up")}
         disabled={loading}
-        className="px-3 py-1 border rounded hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-15 px-3 py-1 border rounded hover:bg-gray-100 disabled:opacity-50 cursor-pointer"
       >
-        👍 {upvotes}
+        <ThumbUpIcon className="inline-block mr-1" />
+        {upvotes}
       </button>
       <button
         onClick={() => handleVote("down")}
         disabled={loading}
-        className="px-3 py-1 border rounded hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-15 px-3 py-1 border rounded hover:bg-gray-100 disabled:opacity-50 cursor-pointer"
       >
-        👎 {downvotes}
+        <ThumbDownIcon className="inline-block mr-1" />
+        {downvotes}
       </button>
     </div>
   );
