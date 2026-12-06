@@ -42,9 +42,14 @@ export default function TweetCard({
   const likeCount = othersCount + (liked ? 1 : 0);
 
   const author = (
-    <h3 className="mb-2 flex items-center gap-2 pr-6 text-md font-bold">
+    <h3 className="mb-2 flex items-center gap-2 pr-6 text-md font-bold text-gray-900 dark:text-gray-100">
       <UserAvatar username={tweet.author} />
       @{tweet.author}
+      {isMine && (
+        <span className="rounded-full bg-gray-200 px-2 py-0.5 text-xs font-medium text-gray-700 dark:bg-neutral-700 dark:text-gray-200">
+          you
+        </span>
+      )}
       {tweet.createdAt && (
         <>
           <span
@@ -53,7 +58,7 @@ export default function TweetCard({
           />
           <span
             aria-label={relativeTime ? `Created ${relativeTime} ago` : undefined}
-            className="min-w-6 font-normal text-sm text-gray-500"
+            className="min-w-6 font-normal text-sm text-gray-500 dark:text-gray-400"
           >
             {relativeTime ?? ""}
           </span>
@@ -71,7 +76,7 @@ export default function TweetCard({
   }
 
   return (
-    <div className="relative border rounded-lg p-4 bg-neutral-50  border-neutral-300 shadow-sm">
+    <div className="relative rounded-lg border border-neutral-300 bg-neutral-50 p-4 text-gray-900 shadow-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-gray-100">
       {isMine && (
         <div className="absolute top-2 right-2">
           <DeleteTweetButton id={tweet._id} />
@@ -85,12 +90,12 @@ export default function TweetCard({
       ) : (
         author
       )}
-      <p className="text-gray-800 mb-3">{tweet.content}</p>
-      <hr className="mb-3 border-neutral-200" />
+      <p className="mb-3 text-gray-800 dark:text-gray-200">{tweet.content}</p>
+      <hr className="mb-3 border-neutral-200 dark:border-neutral-700" />
       <div className="flex items-center gap-3">
         <button
           onClick={handleLike}
-          className="w-15 px-3 py-1 rounded hover:bg-gray-100 flex items-center justify-center gap-1 cursor-pointer disabled:opacity-50"
+          className="flex w-15 cursor-pointer items-center justify-center gap-1 rounded px-3 py-1 text-gray-900 hover:bg-gray-100 disabled:opacity-50 dark:text-gray-100 dark:hover:bg-neutral-800"
         >
           {liked ? <HeartFilled /> : <HeartOutline />}
           {likeCount}

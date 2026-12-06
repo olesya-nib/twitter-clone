@@ -44,7 +44,7 @@ export default function VoteButtons({
       <button
         onClick={() => handleVote("up")}
         disabled={loading}
-        className="w-15 px-3 py-1 border rounded hover:bg-gray-100 disabled:opacity-50 cursor-pointer"
+        className="w-15 cursor-pointer rounded border px-3 py-1 hover:bg-gray-100 disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-neutral-800"
       >
         <ThumbUpIcon className="inline-block mr-1" />
         {upvotes}
@@ -52,7 +52,7 @@ export default function VoteButtons({
       <button
         onClick={() => handleVote("down")}
         disabled={loading}
-        className="w-15 px-3 py-1 border rounded hover:bg-gray-100 disabled:opacity-50 cursor-pointer"
+        className="w-15 cursor-pointer rounded border px-3 py-1 hover:bg-gray-100 disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-neutral-800"
       >
         <ThumbDownIcon className="inline-block mr-1" />
         {downvotes}

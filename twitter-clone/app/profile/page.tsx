@@ -15,12 +15,12 @@ export default function ProfilePage() {
     }
   }, [loading, user, router]);
 
-  if (loading || !user) return <p>Loading…</p>;
+  if (loading || !user) return <p className="text-gray-700 dark:text-gray-300">Loading…</p>;
 
   return (
-    <main className="max-w-md mx-auto mt-10 flex flex-col gap-4 rounded border border-neutral-600 bg-neutral-900 p-6 text-white">
+    <main className="mx-auto mt-10 flex max-w-md flex-col gap-4 rounded border border-gray-300 bg-white p-6 text-gray-900 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white">
       <h1 className="text-xl font-bold">@{user.username}</h1>
-      <p className="text-gray-400">
+      <p className="text-gray-600 dark:text-gray-400">
         Only logged-in users get to see this page.
       </p>
     </main>

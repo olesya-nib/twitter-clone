@@ -12,6 +12,12 @@ import {
   mdiLogoutVariant,
   mdiAccount,
   mdiLock,
+  mdiPlus,
+  mdiClose,
+  mdiDotsVertical,
+  mdiWeatherNight,
+  mdiWhiteBalanceSunny,
+  mdiLogin,
 } from "@mdi/js";
 
 interface IconProps {
@@ -67,4 +73,28 @@ export function UserIcon({ size = 0.9, className }: IconProps) {
 
 export function LockIcon({ size = 0.9, className }: IconProps) {
   return <MdiIcon path={mdiLock} size={size} className={className} />;
+}
+
+export function PlusIcon({ size = 0.9, className }: IconProps) {
+  return <MdiIcon path={mdiPlus} size={size} className={className} />;
+}
+
+export function CloseIcon({ size = 0.9, className }: IconProps) {
+  return <MdiIcon path={mdiClose} size={size} className={className} />;
+}
+
+export function MenuIcon({ size = 0.9, className }: IconProps) {
+  return <MdiIcon path={mdiDotsVertical} size={size} className={className} />;
+}
+
+export function DarkModeIcon({ size = 0.9, className }: IconProps) {
+  return <MdiIcon path={mdiWeatherNight} size={size} className={className} />;
+}
+
+export function LightModeIcon({ size = 0.9, className }: IconProps) {
+  return <MdiIcon path={mdiWhiteBalanceSunny} size={size} className={className} />;
+}
+
+export function LoginIcon({ size = 0.9, className }: IconProps) {
+  return <MdiIcon path={mdiLogin} size={size} className={className} />;
 }

@@ -1,16 +1,53 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { SendIcon } from "@/app/ui/icons";
+import { useAuth } from "@/context/AuthContext";
+import { CloseIcon, PlusIcon, SendIcon } from "@/app/ui/icons";
+import UserAvatar from "./UserAvatar";
+
+const COLLAPSE_SCROLL_Y = 180;
+const MAX_TWEET_LENGTH = 280;
 
 export default function NewTweetForm() {
+  const { user } = useAuth();
   const [content, setContent] = useState("");
-  const [author, setAuthor] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const isCollapsedRef = useRef(false);
+  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [reservedHeight, setReservedHeight] = useState(0);
+
+  useEffect(() => {
+    const updateCollapsedState = () => {
+      const shouldCollapse = window.scrollY > COLLAPSE_SCROLL_Y;
+      if (shouldCollapse === isCollapsedRef.current) return;
+
+      isCollapsedRef.current = shouldCollapse;
+      if (shouldCollapse) {
+        setReservedHeight(containerRef.current?.offsetHeight ?? 0);
+      } else {
+        setIsExpanded(false);
+      }
+      setIsCollapsed(shouldCollapse);
+    };
+
+    updateCollapsedState();
+    window.addEventListener("scroll", updateCollapsedState, { passive: true });
+    return () => window.removeEventListener("scroll", updateCollapsedState);
+  }, []);
+
+  useEffect(() => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+
+    textarea.style.height = "auto";
+    textarea.style.height = `${textarea.scrollHeight}px`;
+  }, [content, isCollapsed, isExpanded]);
 
   const handleContentChange = (value: string) => {
     setContent(value);
@@ -33,7 +70,7 @@ export default function NewTweetForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           content: content.trim(),
-          author: author.trim(),
+          author: user?.username ?? "Anonymous",
         }),
       });
       if (!res.ok) {
@@ -41,7 +78,7 @@ export default function NewTweetForm() {
         throw new Error(data.error || "Failed to post tweet");
       }
       setContent("");
-      setAuthor("");
+      setIsExpanded(false);
       if (textareaRef.current) {
         textareaRef.current.style.height = "auto";
       }
@@ -54,30 +91,84 @@ export default function NewTweetForm() {
     }
   };
 
-  return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-2 mb-4">
-      <div className="relative rounded-lg border border-neutral-300 bg-white">
-        <textarea
-          ref={textareaRef}
-          value={content}
-          onChange={(e) => handleContentChange(e.target.value)}
-          placeholder="What's happening?"
-          disabled={loading}
-          maxLength={280}
-          className="block min-h-20 max-h-60 w-full resize-none overflow-y-auto rounded-lg bg-transparent p-3 pb-14 text-gray-900 outline-none placeholder:text-gray-500 disabled:opacity-50"
-          rows={1}
-        />
-        <button
-          type="submit"
-          aria-label={loading ? "Posting tweet" : "Post tweet"}
-          title={loading ? "Posting..." : "Post tweet"}
-          disabled={loading || !content.trim()}
-          className="absolute bottom-2 right-2 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-black text-white transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <SendIcon />
-        </button>
+  const composerForm = (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-2">
+      <div className="flex items-center gap-3">
+        <UserAvatar username={user?.username ?? "Anonymous"} />
+        <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center rounded-lg border border-neutral-300 bg-white dark:border-neutral-700 dark:bg-neutral-900">
+          <textarea
+            ref={textareaRef}
+            value={content}
+            onChange={(e) => handleContentChange(e.target.value)}
+            placeholder="What's happening?"
+            disabled={loading}
+            maxLength={MAX_TWEET_LENGTH}
+            className="block min-h-10 max-h-60 w-full resize-none overflow-y-auto rounded-lg bg-transparent px-3 py-2 text-gray-900 outline-none placeholder:text-gray-500 disabled:opacity-50 dark:text-gray-100 dark:placeholder:text-gray-400"
+            rows={1}
+          />
+          <button
+            type="submit"
+            aria-label={loading ? "Posting tweet" : "Post tweet"}
+            title={loading ? "Posting..." : "Post tweet"}
+            disabled={loading || !content.trim()}
+            className="mr-2 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-black text-white transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <SendIcon />
+          </button>
+        </div>
       </div>
+      <p
+        aria-label={`${content.length} of ${MAX_TWEET_LENGTH} characters used`}
+        className="self-end text-xs text-gray-500 dark:text-gray-400"
+      >
+        {content.length}/{MAX_TWEET_LENGTH}
+      </p>
       {error && <p className="text-red-500 text-sm">{error}</p>}
     </form>
+  );
+
+  return (
+    <div
+      ref={containerRef}
+      className="mb-4"
+      style={isCollapsed ? { height: reservedHeight } : undefined}
+    >
+      {!isCollapsed ? (
+        composerForm
+      ) : (
+        <>
+          {isExpanded ? (
+            <section
+              aria-label="Compose a tweet"
+              className="fixed bottom-4 right-4 z-50 w-[min(28rem,calc(100vw-2rem))] rounded-xl border border-neutral-200 bg-white p-4 shadow-xl dark:border-neutral-700 dark:bg-neutral-900"
+            >
+              <div className="mb-3 flex items-center justify-between">
+                <h2 className="font-semibold text-gray-900 dark:text-gray-100">
+                  New tweet
+                </h2>
+                <button
+                  type="button"
+                  aria-label="Collapse tweet composer"
+                  onClick={() => setIsExpanded(false)}
+                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-neutral-800"
+                >
+                  <CloseIcon />
+                </button>
+              </div>
+              {composerForm}
+            </section>
+          ) : (
+            <button
+              type="button"
+              aria-label="Expand tweet composer"
+              onClick={() => setIsExpanded(true)}
+              className="fixed bottom-6 right-6 z-50 inline-flex h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-black text-white shadow-lg transition-colors hover:bg-neutral-800"
+            >
+              <PlusIcon size={1.2} />
+            </button>
+          )}
+        </>
+      )}
+    </div>
   );
 }

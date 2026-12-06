@@ -40,8 +40,9 @@ export default function HomePage() {
   return (
     <main className="flex flex-col gap-4 p-4">
       <NewTweetForm />
-      <h1 className="mb-4 text-lg font-bold text-foreground flex items-center gap-2">
-        <MessageTextIcon className="text-black-500" />
+      <hr className="border-gray-300 dark:border-neutral-700" />
+      <h1 className="flex items-center gap-2 text-lg font-bold text-gray-900 dark:text-gray-100">
+        <MessageTextIcon className="text-gray-700 dark:text-gray-300" />
         Latest Tweets
       </h1>
       <Suspense fallback={<p>Loading tweets...</p>}>

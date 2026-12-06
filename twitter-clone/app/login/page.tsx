@@ -43,7 +43,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="max-w-md mx-auto mt-10 flex flex-col gap-4 rounded border border-neutral-600 bg-neutral-900 p-6 text-white">
+    <main className="mx-auto mt-10 flex max-w-md flex-col gap-4 rounded border border-gray-300 bg-white p-6 text-gray-900 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white">
       <h1 className="text-xl font-bold text-center">Sign in</h1>
       <form
         onSubmit={(event) => {
@@ -75,7 +75,7 @@ export default function LoginPage() {
               aria-describedby={
                 fieldErrors.username ? "username-error" : undefined
               }
-              className="w-full cursor-text rounded border border-gray-300 py-2 pl-10 pr-3"
+              className="w-full cursor-text rounded border border-gray-300 bg-white py-2 pl-10 pr-3 text-gray-900 placeholder:text-gray-500 dark:border-neutral-600 dark:bg-neutral-800 dark:text-white dark:placeholder:text-gray-400"
             />
           </span>
           {fieldErrors.username && (
@@ -111,7 +111,7 @@ export default function LoginPage() {
               aria-describedby={
                 fieldErrors.password ? "password-error" : undefined
               }
-              className="w-full cursor-text rounded border border-gray-300 py-2 pl-10 pr-3"
+              className="w-full cursor-text rounded border border-gray-300 bg-white py-2 pl-10 pr-3 text-gray-900 placeholder:text-gray-500 dark:border-neutral-600 dark:bg-neutral-800 dark:text-white dark:placeholder:text-gray-400"
             />
           </span>
           {fieldErrors.password && (
